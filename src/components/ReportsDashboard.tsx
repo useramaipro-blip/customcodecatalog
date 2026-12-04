@@ -15,6 +15,7 @@ import {
   X,
   FileSpreadsheet,
   Layers,
+  ExternalLink,
 } from "lucide-react";
 import { ButtonLogItem, ButtonItem } from "@/lib/db";
 import CustomSelect from "./CustomSelect";
@@ -679,17 +680,43 @@ export default function ReportsDashboard({
             <div className="p-6 max-h-[65vh] overflow-y-auto space-y-2">
               {Array.isArray(activeLogContacts.contacts) &&
               activeLogContacts.contacts.length > 0 ? (
-                activeLogContacts.contacts.map((c, idx) => (
-                  <div
-                    key={`${c.id}-${idx}`}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs"
-                  >
-                    <span className="font-semibold text-slate-800">{c.name}</span>
-                    <span className="font-mono text-[11px] text-slate-400">
-                      {c.id}
-                    </span>
-                  </div>
-                ))
+                activeLogContacts.contacts.map((c, idx) => {
+                  const matchedButton = buttons.find(
+                    (b) => b.id === activeLogContacts.button_id
+                  );
+                  const locationBaseMatch = matchedButton?.target_url?.match(
+                    /(https?:\/\/[^/]+\/v2\/location\/[^/]+)/i
+                  );
+                  const contactUrl =
+                    locationBaseMatch && c.id
+                      ? `${locationBaseMatch[1]}/contacts/detail/${c.id}`
+                      : null;
+
+                  return contactUrl ? (
+                    <a
+                      key={`${c.id}-${idx}`}
+                      href={contactUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between p-3 rounded-lg bg-slate-50 hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-200 text-xs transition-colors group cursor-pointer"
+                    >
+                      <span className="font-semibold text-slate-800 group-hover:text-indigo-700 transition-colors">
+                        {c.name}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 opacity-80 group-hover:opacity-100">
+                        <span>Open Contact</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </span>
+                    </a>
+                  ) : (
+                    <div
+                      key={`${c.id}-${idx}`}
+                      className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs"
+                    >
+                      <span className="font-semibold text-slate-800">{c.name}</span>
+                    </div>
+                  );
+                })
               ) : (
                 <p className="text-xs text-slate-400 text-center py-4">
                   No contact details recorded for this entry.
