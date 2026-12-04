@@ -21,15 +21,18 @@ import {
   Copy,
   Pencil,
   ChevronDown,
+  BarChart3,
 } from "lucide-react";
 import {
   fetchCatalogData,
+  fetchButtonLogsAction,
   createButtonAction,
   updateButtonAction,
   updateButtonStatusAction,
   deleteButtonAction,
 } from "@/lib/actions";
-import { LocationItem, ButtonItem } from "@/lib/db";
+import { LocationItem, ButtonItem, ButtonLogItem } from "@/lib/db";
+import ReportsDashboard from "@/components/ReportsDashboard";
 
 interface Toast {
   id: string;
@@ -40,7 +43,10 @@ interface Toast {
 export default function Home() {
   const [locations, setLocations] = useState<LocationItem[]>([]);
   const [buttons, setButtons] = useState<ButtonItem[]>([]);
+  const [logs, setLogs] = useState<ButtonLogItem[]>([]);
+  const [activeTab, setActiveTab] = useState<"catalog" | "reports">("catalog");
   const [isLoading, setIsLoading] = useState(true);
+  const [isLogsLoading, setIsLogsLoading] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   // Filters
@@ -109,8 +115,20 @@ export default function Home() {
     setIsLoading(false);
   };
 
+  const loadLogs = async () => {
+    setIsLogsLoading(true);
+    const res = await fetchButtonLogsAction();
+    if (res.success) {
+      setLogs(res.logs);
+    } else {
+      showToast(res.error || "Failed to load activity reports", "error");
+    }
+    setIsLogsLoading(false);
+  };
+
   useEffect(() => {
     loadData();
+    loadLogs();
   }, []);
 
   // Filtered buttons
@@ -331,23 +349,65 @@ export default function Home() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (locations.length === 0) setLocationMode("new");
-              setIsCreateModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Button</span>
-          </button>
+          <div className="flex items-center gap-3">
+            {/* View Switcher */}
+            <div className="inline-flex items-center p-1 rounded-lg bg-slate-100 border border-slate-200/80">
+              <button
+                type="button"
+                onClick={() => setActiveTab("catalog")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                  activeTab === "catalog"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Catalog</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("reports");
+                  loadLogs();
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                  activeTab === "reports"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Reports &amp; Activity</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (locations.length === 0) setLocationMode("new");
+                setIsCreateModalOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Button</span>
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-8 space-y-6">
-        {/* Title */}
+        {activeTab === "reports" ? (
+          <ReportsDashboard
+            logs={logs}
+            buttons={buttons}
+            isLoading={isLogsLoading}
+            onRefresh={loadLogs}
+          />
+        ) : (
+          <>
+            {/* Title */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-slate-900">
@@ -635,6 +695,8 @@ export default function Home() {
             </div>
           )}
         </div>
+          </>
+        )}
       </main>
 
       {/* Button Specification Drawer */}

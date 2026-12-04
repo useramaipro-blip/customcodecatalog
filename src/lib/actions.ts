@@ -1,6 +1,6 @@
 "use server";
 
-import { sql, LocationItem, ButtonItem } from "./db";
+import { sql, LocationItem, ButtonItem, ButtonLogItem } from "./db";
 import { revalidatePath } from "next/cache";
 
 export async function fetchCatalogData() {
@@ -157,5 +157,45 @@ export async function deleteButtonAction(id: string) {
   } catch (error: any) {
     console.error("deleteButtonAction error:", error);
     return { success: false, error: error.message };
+  }
+}
+
+export async function fetchButtonLogsAction() {
+  try {
+    const logs = (await sql`
+      SELECT
+        bl.id,
+        bl.button_id,
+        b.name AS button_name,
+        l.id AS location_id,
+        l.name AS location_name,
+        bl.user_email,
+        bl.user_name,
+        bl.applied_tags,
+        bl.action_detail,
+        bl.metadata,
+        bl.contacts,
+        bl.success_count,
+        bl.fail_count,
+        bl.source_page,
+        bl.created_at
+      FROM button_logs bl
+      INNER JOIN buttons b ON bl.button_id = b.id
+      INNER JOIN locations l ON b.location_id = l.id
+      ORDER BY bl.created_at DESC
+      LIMIT 500;
+    `) as ButtonLogItem[];
+
+    return {
+      success: true,
+      logs,
+    };
+  } catch (error: any) {
+    console.error("fetchButtonLogsAction error:", error);
+    return {
+      success: false,
+      logs: [],
+      error: error.message || "Failed to load activity logs",
+    };
   }
 }
