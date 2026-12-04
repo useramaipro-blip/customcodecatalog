@@ -446,11 +446,17 @@ export default function ReportsDashboard({
               prefix="Button:"
               options={[
                 { value: "all", label: "All Buttons" },
-                ...buttons.map((b) => ({
-                  value: b.id,
-                  label: b.name,
-                  sublabel: b.location_name,
-                })),
+                ...buttons.map((b) => {
+                  const isJobScope = b.name.toLowerCase().includes("job scope");
+                  return {
+                    value: b.id,
+                    label: b.name,
+                    sublabel: isJobScope
+                      ? "Tracking not enabled"
+                      : b.location_name,
+                    disabled: isJobScope,
+                  };
+                }),
               ]}
             />
 

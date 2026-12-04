@@ -7,6 +7,7 @@ export interface SelectOption {
   value: string;
   label: string;
   sublabel?: string;
+  disabled?: boolean;
 }
 
 interface CustomSelectProps {
@@ -119,14 +120,18 @@ export default function CustomSelect({
                 <button
                   key={opt.value}
                   type="button"
+                  disabled={opt.disabled}
                   onClick={() => {
+                    if (opt.disabled) return;
                     onChange(opt.value);
                     setIsOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-slate-900/5 text-slate-900 font-semibold"
-                      : "text-slate-700 hover:bg-slate-50"
+                  className={`w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
+                    opt.disabled
+                      ? "opacity-45 cursor-not-allowed text-slate-400"
+                      : isSelected
+                      ? "bg-slate-900/5 text-slate-900 font-semibold cursor-pointer"
+                      : "text-slate-700 hover:bg-slate-50 cursor-pointer"
                   }`}
                 >
                   <div className="min-w-0">
