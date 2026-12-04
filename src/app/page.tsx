@@ -33,6 +33,7 @@ import {
 } from "@/lib/actions";
 import { LocationItem, ButtonItem, ButtonLogItem } from "@/lib/db";
 import ReportsDashboard from "@/components/ReportsDashboard";
+import CustomSelect from "@/components/CustomSelect";
 
 interface Toast {
   id: string;
@@ -497,46 +498,34 @@ export default function Home() {
             />
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Pretty Subaccount Filter Dropdown */}
-            <div className="relative">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 hover:border-slate-300 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-slate-700 shadow-2xs transition-colors cursor-pointer">
-                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-slate-500">Subaccount:</span>
-                <select
-                  value={selectedLocationId}
-                  onChange={(e) => setSelectedLocationId(e.target.value)}
-                  className="bg-transparent font-medium text-slate-800 focus:outline-hidden cursor-pointer appearance-none pl-1"
-                >
-                  <option value="all">All Subaccounts ({locations.length})</option>
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.id}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <CustomSelect
+              value={selectedLocationId}
+              onChange={setSelectedLocationId}
+              prefix="Subaccount:"
+              icon={<MapPin className="w-3.5 h-3.5" />}
+              options={[
+                { value: "all", label: `All Subaccounts (${locations.length})` },
+                ...locations.map((loc) => ({
+                  value: loc.id,
+                  label: loc.name,
+                })),
+              ]}
+            />
 
-            {/* Pretty Status Filter Dropdown */}
-            <div className="relative">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 hover:border-slate-300 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-slate-700 shadow-2xs transition-colors cursor-pointer">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-slate-500">Status:</span>
-                <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="bg-transparent font-medium text-slate-800 focus:outline-hidden cursor-pointer appearance-none pl-1"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="active">Active (Production)</option>
-                  <option value="testing">Testing (QA)</option>
-                  <option value="paused">Paused</option>
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+            <CustomSelect
+              value={selectedStatus}
+              onChange={setSelectedStatus}
+              prefix="Status:"
+              icon={<SlidersHorizontal className="w-3.5 h-3.5" />}
+              align="right"
+              options={[
+                { value: "all", label: "All Statuses" },
+                { value: "active", label: "Active (Production)" },
+                { value: "testing", label: "Testing (QA)" },
+                { value: "paused", label: "Paused" },
+              ]}
+            />
           </div>
         </div>
 

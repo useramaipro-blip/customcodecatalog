@@ -10,7 +10,6 @@ import {
   RefreshCw,
   Calendar,
   Search,
-  ChevronDown,
   Tag,
   UserCheck,
   X,
@@ -18,6 +17,7 @@ import {
   Layers,
 } from "lucide-react";
 import { ButtonLogItem, ButtonItem } from "@/lib/db";
+import CustomSelect from "./CustomSelect";
 
 interface ReportsDashboardProps {
   logs: ButtonLogItem[];
@@ -426,63 +426,49 @@ export default function ReportsDashboard({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Date Preset */}
-            <div className="relative">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 hover:border-slate-300 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-slate-700 shadow-2xs cursor-pointer">
-                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <select
-                  value={datePreset}
-                  onChange={(e) => setDatePreset(e.target.value as DatePreset)}
-                  className="bg-transparent font-medium text-slate-800 focus:outline-hidden cursor-pointer appearance-none"
-                >
-                  <option value="today">Today</option>
-                  <option value="7d">Last 7 Days</option>
-                  <option value="30d">Last 30 Days</option>
-                  <option value="all">All Time</option>
-                  <option value="custom">Custom Range</option>
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+            <CustomSelect
+              value={datePreset}
+              onChange={(val) => setDatePreset(val as DatePreset)}
+              icon={<Calendar className="w-3.5 h-3.5" />}
+              options={[
+                { value: "today", label: "Today" },
+                { value: "7d", label: "Last 7 Days" },
+                { value: "30d", label: "Last 30 Days" },
+                { value: "all", label: "All Time" },
+                { value: "custom", label: "Custom Range" },
+              ]}
+            />
 
             {/* Button Filter */}
-            <div className="relative">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 hover:border-slate-300 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-slate-700 shadow-2xs cursor-pointer">
-                <span className="text-slate-500">Button:</span>
-                <select
-                  value={selectedButtonId}
-                  onChange={(e) => setSelectedButtonId(e.target.value)}
-                  className="bg-transparent font-medium text-slate-800 focus:outline-hidden cursor-pointer appearance-none"
-                >
-                  <option value="all">All Buttons</option>
-                  {buttons.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+            <CustomSelect
+              value={selectedButtonId}
+              onChange={setSelectedButtonId}
+              prefix="Button:"
+              options={[
+                { value: "all", label: "All Buttons" },
+                ...buttons.map((b) => ({
+                  value: b.id,
+                  label: b.name,
+                  sublabel: b.location_name,
+                })),
+              ]}
+            />
 
             {/* User Filter */}
-            <div className="relative">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 hover:border-slate-300 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-slate-700 shadow-2xs cursor-pointer">
-                <span className="text-slate-500">User:</span>
-                <select
-                  value={selectedUserEmail}
-                  onChange={(e) => setSelectedUserEmail(e.target.value)}
-                  className="bg-transparent font-medium text-slate-800 focus:outline-hidden cursor-pointer appearance-none max-w-44 truncate"
-                >
-                  <option value="all">All Users</option>
-                  {uniqueUsers.map((u) => (
-                    <option key={u.email} value={u.email}>
-                      {u.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+            <CustomSelect
+              value={selectedUserEmail}
+              onChange={setSelectedUserEmail}
+              prefix="User:"
+              align="right"
+              options={[
+                { value: "all", label: "All Users" },
+                ...uniqueUsers.map((u) => ({
+                  value: u.email,
+                  label: u.name,
+                  sublabel: u.name !== u.email ? u.email : undefined,
+                })),
+              ]}
+            />
           </div>
         </div>
 
